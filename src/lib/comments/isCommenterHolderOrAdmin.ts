@@ -16,31 +16,32 @@ const isCommenterHolderOrAdmin = async ({
   const publicClient = getPublicClient(chainId);
   const tokenIdBigInt = BigInt(tokenId);
 
-  const [balance, collectionPermission, tokenPermission] = await Promise.all([
-    publicClient.readContract({
-      address: collectionAddress,
-      abi: zoraCreator1155ImplABI,
-      functionName: 'balanceOf',
-      args: [commenter, tokenIdBigInt],
-    }),
-    publicClient.readContract({
-      address: collectionAddress,
-      abi: zoraCreator1155ImplABI,
-      functionName: 'permissions',
-      args: [BigInt(0), commenter],
-    }),
-    publicClient.readContract({
-      address: collectionAddress,
-      abi: zoraCreator1155ImplABI,
-      functionName: 'permissions',
-      args: [tokenIdBigInt, commenter],
-    }),
-  ]);
+  const results = await publicClient.multicall({
+    contracts: [
+      {
+        address: collectionAddress,
+        abi: zoraCreator1155ImplABI,
+        functionName: 'balanceOf',
+        args: [commenter, tokenIdBigInt],
+      },
+      {
+        address: collectionAddress,
+        abi: zoraCreator1155ImplABI,
+        functionName: 'permissions',
+        args: [BigInt(0), commenter],
+      },
+      {
+        address: collectionAddress,
+        abi: zoraCreator1155ImplABI,
+        functionName: 'permissions',
+        args: [tokenIdBigInt, commenter],
+      },
+    ],
+  });
 
-  return (
-    balance > BigInt(0) ||
-    collectionPermission > BigInt(0) ||
-    tokenPermission > BigInt(0)
+  return results.some(
+    (result) =>
+      result.status === 'success' && (result.result as bigint) > BigInt(0)
   );
 };
 
