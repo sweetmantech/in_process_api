@@ -28,6 +28,28 @@ describe('parseCreateCommentError', () => {
     });
   });
 
+  it('maps CDP prepare/gas execution reverted to a 403 holder message', () => {
+    const result = parseCreateCommentError(
+      new Error(
+        'failed to prepare calls: failed to estimate gas for user operation: useroperation reverted: execution reverted'
+      )
+    );
+
+    expect(result).toEqual({
+      message: COMMENT_HOLDER_ERROR_MESSAGE,
+      status: 403,
+    });
+  });
+
+  it('does not map bare execution reverted without CDP context', () => {
+    const result = parseCreateCommentError(new Error('execution reverted'));
+
+    expect(result).toEqual({
+      message: 'execution reverted',
+      status: 500,
+    });
+  });
+
   it('falls back to a 500 with the original message', () => {
     const result = parseCreateCommentError(new Error('boom'));
 

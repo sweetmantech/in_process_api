@@ -1,5 +1,6 @@
 import COMMENT_HOLDER_ERROR_MESSAGE from '@/lib/comments/commentHolderErrorMessage';
 import hasNotTokenHolderOrAdminError from '@/lib/comments/hasNotTokenHolderOrAdminError';
+import isCdpPrepareGasRevert from '@/lib/comments/isCdpPrepareGasRevert';
 
 function parseCreateCommentError(error: unknown): {
   message: string;
@@ -10,7 +11,8 @@ function parseCreateCommentError(error: unknown): {
 
   if (
     hasNotTokenHolderOrAdminError(error) ||
-    message === COMMENT_HOLDER_ERROR_MESSAGE
+    message === COMMENT_HOLDER_ERROR_MESSAGE ||
+    isCdpPrepareGasRevert(message)
   ) {
     return {
       message: COMMENT_HOLDER_ERROR_MESSAGE,
