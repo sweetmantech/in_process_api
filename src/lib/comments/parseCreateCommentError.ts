@@ -1,20 +1,25 @@
+import COMMENT_HOLDER_ERROR_MESSAGE from '@/lib/comments/commentHolderErrorMessage';
 import hasNotTokenHolderOrAdminError from '@/lib/comments/hasNotTokenHolderOrAdminError';
-
-const HOLDER_ERROR_MESSAGE = 'Collect this moment before commenting.';
 
 function parseCreateCommentError(error: unknown): {
   message: string;
   status: number;
 } {
-  if (hasNotTokenHolderOrAdminError(error)) {
+  const message =
+    (error as Error)?.message ?? 'Failed to create comment';
+
+  if (
+    hasNotTokenHolderOrAdminError(error) ||
+    message === COMMENT_HOLDER_ERROR_MESSAGE
+  ) {
     return {
-      message: HOLDER_ERROR_MESSAGE,
+      message: COMMENT_HOLDER_ERROR_MESSAGE,
       status: 403,
     };
   }
 
   return {
-    message: (error as Error)?.message ?? 'Failed to create comment',
+    message,
     status: 500,
   };
 }

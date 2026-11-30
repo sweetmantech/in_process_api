@@ -4,6 +4,7 @@ import { CHAIN_ID, IS_TESTNET } from '@/lib/consts';
 import { sendUserOperation } from '@/lib/coinbase/sendUserOperation';
 import { getCommenterSmartAccount } from '@/lib/coinbase/getCommenterSmartAccount';
 import getCommentCall from '@/lib/viem/getCommentCall';
+import assertCommenterCanComment from './assertCommenterCanComment';
 import { recordCommentEagerly } from './recordCommentEagerly';
 import type { AuthResult } from '@/types/auth';
 
@@ -34,6 +35,13 @@ export async function createComment({
   replyTo,
   referrer,
 }: CreateCommentInput): Promise<CreateCommentResult> {
+  await assertCommenterCanComment({
+    collectionAddress: collection.address,
+    chainId: collection.chainId,
+    tokenId,
+    commenter: artist.primaryWallet,
+  });
+
   const smartAccount = await getCommenterSmartAccount();
 
   const commentCall = getCommentCall({
