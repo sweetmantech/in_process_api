@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import COMMENT_HOLDER_ERROR_MESSAGE from '../commentHolderErrorMessage';
 import parseCreateCommentError from '../parseCreateCommentError';
 
 describe('parseCreateCommentError', () => {
@@ -11,7 +12,18 @@ describe('parseCreateCommentError', () => {
     });
 
     expect(result).toEqual({
-      message: 'Collect this moment before commenting.',
+      message: COMMENT_HOLDER_ERROR_MESSAGE,
+      status: 403,
+    });
+  });
+
+  it('maps the preflight holder message to a 403', () => {
+    const result = parseCreateCommentError(
+      new Error(COMMENT_HOLDER_ERROR_MESSAGE)
+    );
+
+    expect(result).toEqual({
+      message: COMMENT_HOLDER_ERROR_MESSAGE,
       status: 403,
     });
   });

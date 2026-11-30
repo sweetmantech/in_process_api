@@ -13,11 +13,16 @@ vi.mock('@/lib/viem/getCommentCall', () => ({
 vi.mock('@/lib/comments/recordCommentEagerly', () => ({
   recordCommentEagerly: vi.fn(),
 }));
+vi.mock('../assertCommenterCanComment', () => ({
+  default: vi.fn(),
+}));
 
 import { getCommenterSmartAccount } from '@/lib/coinbase/getCommenterSmartAccount';
 import { sendUserOperation } from '@/lib/coinbase/sendUserOperation';
 import getCommentCall from '@/lib/viem/getCommentCall';
 import { recordCommentEagerly } from '@/lib/comments/recordCommentEagerly';
+import assertCommenterCanComment from '../assertCommenterCanComment';
+import COMMENT_HOLDER_ERROR_MESSAGE from '../commentHolderErrorMessage';
 import { createComment } from '../createComment';
 
 const COLLECTION = '0x1111111111111111111111111111111111111111' as const;
@@ -35,6 +40,7 @@ const artist = {
 describe('createComment', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(assertCommenterCanComment).mockResolvedValue(undefined);
     vi.mocked(getCommenterSmartAccount).mockResolvedValue({
       address: COMMENTER_SMART,
     } as any);
@@ -48,6 +54,23 @@ describe('createComment', () => {
     } as any);
   });
 
+  it('rejects before sending when the commenter is not a holder or admin', async () => {
+    vi.mocked(assertCommenterCanComment).mockRejectedValue(
+      new Error(COMMENT_HOLDER_ERROR_MESSAGE)
+    );
+
+    await expect(
+      createComment({
+        artist,
+        collection: { address: COLLECTION, chainId: 8453 },
+        tokenId: '1',
+        text: 'hello',
+      })
+    ).rejects.toThrow(COMMENT_HOLDER_ERROR_MESSAGE);
+
+    expect(sendUserOperation).not.toHaveBeenCalled();
+  });
+
   it('sends delegateComment from the in-process-commenter smart account', async () => {
     const result = await createComment({
       artist,
@@ -56,6 +79,12 @@ describe('createComment', () => {
       text: 'hello',
     });
 
+    expect(assertCommenterCanComment).toHaveBeenCalledWith({
+      collectionAddress: COLLECTION,
+      chainId: 8453,
+      tokenId: '1',
+      commenter: artist.primaryWallet,
+    });
     expect(getCommenterSmartAccount).toHaveBeenCalledOnce();
     expect(getCommentCall).toHaveBeenCalledWith(
       expect.objectContaining({
