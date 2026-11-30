@@ -35,11 +35,13 @@ const isCommenterHolderOrAdmin = async ({
   });
 
   const balance =
-    balanceResult.status === 'success' ? (balanceResult.result as bigint) : 0n;
+    balanceResult.status === 'success'
+      ? (balanceResult.result as bigint)
+      : BigInt(0);
   const isAdmin =
     adminResult.status === 'success' ? Boolean(adminResult.result) : false;
 
-  return balance > 0n || isAdmin;
+  return balance > BigInt(0) || isAdmin;
 };
 
 export default isCommenterHolderOrAdmin;
