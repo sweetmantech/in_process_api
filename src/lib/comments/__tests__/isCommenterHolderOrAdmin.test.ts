@@ -5,6 +5,7 @@ vi.mock('@/lib/viem/publicClient', () => ({
 }));
 
 import { getPublicClient } from '@/lib/viem/publicClient';
+import { PERMISSION_BIT_ADMIN } from '@/lib/consts';
 import isCommenterHolderOrAdmin from '../isCommenterHolderOrAdmin';
 
 const COLLECTION = '0xcollection000000000000000000000000000001';
@@ -23,8 +24,7 @@ describe('isCommenterHolderOrAdmin', () => {
   it('returns true when the commenter holds the token', async () => {
     multicall.mockResolvedValue([
       { status: 'success', result: 1n },
-      { status: 'success', result: 0n },
-      { status: 'success', result: 0n },
+      { status: 'success', result: false },
     ]);
 
     await expect(
@@ -37,14 +37,17 @@ describe('isCommenterHolderOrAdmin', () => {
     ).resolves.toBe(true);
 
     expect(multicall).toHaveBeenCalledTimes(1);
-    expect(multicall.mock.calls[0][0].contracts).toHaveLength(3);
+    const { contracts } = multicall.mock.calls[0][0];
+    expect(contracts).toHaveLength(2);
+    expect(contracts[0].functionName).toBe('balanceOf');
+    expect(contracts[1].functionName).toBe('isAdminOrRole');
+    expect(contracts[1].args[2]).toBe(BigInt(PERMISSION_BIT_ADMIN));
   });
 
-  it('returns true when the commenter has collection permission', async () => {
+  it('returns true when the commenter is an admin', async () => {
     multicall.mockResolvedValue([
       { status: 'success', result: 0n },
-      { status: 'success', result: 2n },
-      { status: 'success', result: 0n },
+      { status: 'success', result: true },
     ]);
 
     await expect(
@@ -57,28 +60,10 @@ describe('isCommenterHolderOrAdmin', () => {
     ).resolves.toBe(true);
   });
 
-  it('returns true when the commenter has token permission', async () => {
+  it('returns false when the commenter has no balance or admin role', async () => {
     multicall.mockResolvedValue([
       { status: 'success', result: 0n },
-      { status: 'success', result: 0n },
-      { status: 'success', result: 4n },
-    ]);
-
-    await expect(
-      isCommenterHolderOrAdmin({
-        collectionAddress: COLLECTION as `0x${string}`,
-        chainId: 8453,
-        tokenId: '9',
-        commenter: COMMENTER as `0x${string}`,
-      })
-    ).resolves.toBe(true);
-  });
-
-  it('returns false when the commenter has no balance or permission', async () => {
-    multicall.mockResolvedValue([
-      { status: 'success', result: 0n },
-      { status: 'success', result: 0n },
-      { status: 'success', result: 0n },
+      { status: 'success', result: false },
     ]);
 
     await expect(
@@ -91,9 +76,8 @@ describe('isCommenterHolderOrAdmin', () => {
     ).resolves.toBe(false);
   });
 
-  it('ignores failed multicall results', async () => {
+  it('treats failed multicall legs as not allowed', async () => {
     multicall.mockResolvedValue([
-      { status: 'failure', error: new Error('revert') },
       { status: 'failure', error: new Error('revert') },
       { status: 'failure', error: new Error('revert') },
     ]);

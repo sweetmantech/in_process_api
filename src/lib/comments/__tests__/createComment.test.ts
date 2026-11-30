@@ -69,7 +69,6 @@ describe('createComment', () => {
     ).rejects.toThrow(COMMENT_HOLDER_ERROR_MESSAGE);
 
     expect(sendUserOperation).not.toHaveBeenCalled();
-    expect(getCommenterSmartAccount).not.toHaveBeenCalled();
   });
 
   it('sends delegateComment from the in-process-commenter smart account', async () => {

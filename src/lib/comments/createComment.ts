@@ -35,14 +35,15 @@ export async function createComment({
   replyTo,
   referrer,
 }: CreateCommentInput): Promise<CreateCommentResult> {
-  await assertCommenterCanComment({
-    collectionAddress: collection.address,
-    chainId: collection.chainId,
-    tokenId,
-    commenter: artist.primaryWallet,
-  });
-
-  const smartAccount = await getCommenterSmartAccount();
+  const [, smartAccount] = await Promise.all([
+    assertCommenterCanComment({
+      collectionAddress: collection.address,
+      chainId: collection.chainId,
+      tokenId,
+      commenter: artist.primaryWallet,
+    }),
+    getCommenterSmartAccount(),
+  ]);
 
   const commentCall = getCommentCall({
     chainId: collection.chainId,

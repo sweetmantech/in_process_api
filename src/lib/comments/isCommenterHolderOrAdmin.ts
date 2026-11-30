@@ -1,5 +1,6 @@
 import { zoraCreator1155ImplABI } from '@zoralabs/protocol-deployments';
 import type { Address } from 'viem';
+import { PERMISSION_BIT_ADMIN } from '@/lib/consts';
 import { getPublicClient } from '@/lib/viem/publicClient';
 
 const isCommenterHolderOrAdmin = async ({
@@ -16,7 +17,7 @@ const isCommenterHolderOrAdmin = async ({
   const publicClient = getPublicClient(chainId);
   const tokenIdBigInt = BigInt(tokenId);
 
-  const results = await publicClient.multicall({
+  const [balanceResult, adminResult] = await publicClient.multicall({
     contracts: [
       {
         address: collectionAddress,
@@ -27,22 +28,18 @@ const isCommenterHolderOrAdmin = async ({
       {
         address: collectionAddress,
         abi: zoraCreator1155ImplABI,
-        functionName: 'permissions',
-        args: [BigInt(0), commenter],
-      },
-      {
-        address: collectionAddress,
-        abi: zoraCreator1155ImplABI,
-        functionName: 'permissions',
-        args: [tokenIdBigInt, commenter],
+        functionName: 'isAdminOrRole',
+        args: [commenter, tokenIdBigInt, BigInt(PERMISSION_BIT_ADMIN)],
       },
     ],
   });
 
-  return results.some(
-    (result) =>
-      result.status === 'success' && (result.result as bigint) > BigInt(0)
-  );
+  const balance =
+    balanceResult.status === 'success' ? (balanceResult.result as bigint) : 0n;
+  const isAdmin =
+    adminResult.status === 'success' ? Boolean(adminResult.result) : false;
+
+  return balance > 0n || isAdmin;
 };
 
 export default isCommenterHolderOrAdmin;
