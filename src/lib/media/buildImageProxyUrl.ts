@@ -1,15 +1,12 @@
-const TURBO_GATEWAY_URL = 'https://turbo-gateway.com';
+import { API_ORIGINAL_URL } from '@/lib/consts';
 
+/** Email-safe moment image URL: stable 200 JPEG via /api/media/image (no gateway 302). */
 export default function buildImageProxyUrl(imageUrl: string): string {
-  if (imageUrl.startsWith('ar://')) {
-    return `${TURBO_GATEWAY_URL}/${imageUrl.slice(5)}`;
-  }
-
-  try {
-    const url = new URL(imageUrl);
-    const pathname = url.pathname.replace(/^\/+/, '');
-    if (pathname) return `${TURBO_GATEWAY_URL}/${pathname}`;
-  } catch {}
-
-  return imageUrl;
+  const params = new URLSearchParams({
+    url: imageUrl,
+    w: '800',
+    q: '75',
+    f: 'jpeg',
+  });
+  return `${API_ORIGINAL_URL}/api/media/image?${params.toString()}`;
 }

@@ -24,6 +24,7 @@ vi.mock('@/lib/moment/getMomentsByAddressAndTokenId', () => ({
 vi.mock('@/lib/consts', () => ({
   SHORT_CHAIN_NAME: { 8453: 'base' },
   SITE_ORIGINAL_URL: 'https://inprocess.world',
+  API_ORIGINAL_URL: 'https://api.inprocess.world',
 }));
 
 import selectWallets from '@/lib/supabase/in_process_wallets/selectWallets';
@@ -124,7 +125,9 @@ describe('notifyCollectByEmail', () => {
     expect(payload.html).toContain(
       'https://inprocess.world/collect/base:0xcol/1'
     );
-    expect(payload.html).toContain('https://turbo-gateway.com/image-hash');
+    expect(payload.html).toContain(
+      'https://api.inprocess.world/api/media/image?url=ar%3A%2F%2Fimage-hash&amp;w=800&amp;q=75&amp;f=jpeg'
+    );
   });
 
   it('caches creator email lookups per creator address', async () => {
