@@ -40,6 +40,11 @@ export const SITE_ORIGINAL_URL = IS_TESTNET
   ? 'https://in-process-git-test-sweetmantechs-projects.vercel.app'
   : 'https://inprocess.world';
 
+/** Absolute origin for this API (email img src, etc.). */
+export const API_ORIGINAL_URL = IS_TESTNET
+  ? 'https://in-process-api-git-test-sweetmantechs-projects.vercel.app'
+  : 'https://api.inprocess.world';
+
 export const TELNYX_SECONDARY_PHONE_NUMBER = '+15135971101';
 export const TELNYX_TOLL_FREE_PHONE_NUMBER = '+18885993909';
 export const TELNYX_MESSAGING_PROFILE_ID =
