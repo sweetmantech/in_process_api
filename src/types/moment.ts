@@ -119,6 +119,7 @@ export interface GetArtistTimelineParams {
   channel?: string;
   curated?: boolean;
   protocol?: string;
+  sort?: 'newest' | 'oldest';
 }
 
 export interface GetArtistTimelineResponse {

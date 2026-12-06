@@ -16,6 +16,7 @@ interface TimelineParams {
   period?: string;
   channel?: string;
   type?: 'mutual' | 'default';
+  sort?: 'newest' | 'oldest';
   protocol?: string;
   curated: boolean;
   future: boolean;
@@ -32,6 +33,7 @@ const getTimelineHandler = async ({
   period,
   channel,
   type,
+  sort,
   protocol,
   curated,
   future,
@@ -83,6 +85,7 @@ const getTimelineHandler = async ({
       channel,
       curated,
       protocol,
+      sort,
     });
     if (error)
       return NextResponse.json(
