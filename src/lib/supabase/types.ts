@@ -892,6 +892,8 @@ export type Database = {
           p_mime?: string;
           p_page?: number;
           p_period?: string;
+          p_protocol?: string;
+          p_sort?: string;
           p_type?: string;
         };
         Returns: Json;

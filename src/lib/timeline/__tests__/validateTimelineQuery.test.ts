@@ -137,6 +137,30 @@ describe('validateTimelineQuery', () => {
     });
   });
 
+  describe('sort param', () => {
+    it('is undefined when not provided', () => {
+      const result = validateTimelineQuery(makeRequest());
+      expect((result as any).sort).toBeUndefined();
+    });
+
+    it('accepts "oldest"', () => {
+      const result = validateTimelineQuery(makeRequest({ sort: 'oldest' }));
+      expect((result as any).sort).toBe('oldest');
+    });
+
+    it('accepts "newest"', () => {
+      const result = validateTimelineQuery(makeRequest({ sort: 'newest' }));
+      expect((result as any).sort).toBe('newest');
+    });
+
+    it('returns 400 for invalid sort', async () => {
+      const { NextResponse } = await import('next/server');
+      const result = validateTimelineQuery(makeRequest({ sort: 'asc' }));
+      expect(result).toBeInstanceOf(NextResponse);
+      expect((result as typeof NextResponse.prototype).status).toBe(400);
+    });
+  });
+
   describe('protocol param', () => {
     it('accepts in_process', () => {
       const result = validateTimelineQuery(

@@ -186,6 +186,23 @@ describe('getTimelineHandler', () => {
       );
     });
 
+    it('passes sort to getArtistTimeline', async () => {
+      vi.mocked(getArtistTimeline).mockResolvedValue({
+        data: MOCK_DATA as any,
+        error: null,
+      });
+
+      await getTimelineHandler({
+        ...BASE_PARAMS,
+        artist: '0xartist',
+        sort: 'oldest',
+      });
+
+      expect(getArtistTimeline).toHaveBeenCalledWith(
+        expect.objectContaining({ sort: 'oldest' })
+      );
+    });
+
     it('passes protocol to getArtistTimeline', async () => {
       vi.mocked(getArtistTimeline).mockResolvedValue({
         data: MOCK_DATA as any,
