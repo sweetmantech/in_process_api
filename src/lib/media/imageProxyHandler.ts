@@ -6,6 +6,12 @@ import buildMediaCacheHash from '@/lib/media/buildMediaCacheHash';
 import buildMediaCachePath from '@/lib/media/buildMediaCachePath';
 import fetchMediaCache from '@/lib/media/fetchMediaCache';
 import writeMediaCache from '@/lib/media/writeMediaCache';
+import isClearlyNonImageContentType from '@/lib/media/isClearlyNonImageContentType';
+import isProcessableImageBuffer from '@/lib/media/isProcessableImageBuffer';
+import isUnsupportedImageFormatError from '@/lib/media/isUnsupportedImageFormatError';
+import unsupportedImageProxyResponse, {
+  bufferMagicHex,
+} from '@/lib/media/unsupportedImageProxyResponse';
 
 const CONTENT_TYPES: Record<string, string> = {
   webp: 'image/webp',
@@ -51,8 +57,23 @@ const imageProxyHandler = async ({
     );
   }
 
+  const contentType = response.headers.get('content-type');
   const arrayBuffer = await response.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
+
+  if (isClearlyNonImageContentType(contentType) || !isProcessableImageBuffer(buffer)) {
+    return unsupportedImageProxyResponse({
+      url,
+      upstreamStatus: response.status,
+      contentType,
+      byteLength: buffer.byteLength,
+      magicHex: bufferMagicHex(buffer),
+      reason: isClearlyNonImageContentType(contentType)
+        ? 'non_image_content_type'
+        : 'unrecognized_magic',
+    });
+  }
+
   const sharpInput = await prepareImageBufferForSharp(buffer);
 
   let pipeline = sharp(sharpInput).autoOrient();
@@ -79,8 +100,24 @@ const imageProxyHandler = async ({
       break;
   }
 
-  const outputBuffer = await pipeline.toBuffer();
-  const contentType = CONTENT_TYPES[format];
+  let outputBuffer: Buffer;
+  try {
+    outputBuffer = await pipeline.toBuffer();
+  } catch (error) {
+    if (isUnsupportedImageFormatError(error)) {
+      return unsupportedImageProxyResponse({
+        url,
+        upstreamStatus: response.status,
+        contentType,
+        byteLength: buffer.byteLength,
+        magicHex: bufferMagicHex(buffer),
+        reason: 'sharp_unsupported_format',
+      });
+    }
+    throw error;
+  }
+
+  const contentTypeOut = CONTENT_TYPES[format];
 
   // Best-effort: do not delay first paint waiting on Storage upload
   void writeMediaCache({
@@ -88,13 +125,13 @@ const imageProxyHandler = async ({
     path,
     kind: 'image',
     buffer: outputBuffer,
-    contentType,
+    contentType: contentTypeOut,
   });
 
   return new Response(new Uint8Array(outputBuffer), {
     status: 200,
     headers: {
-      'Content-Type': contentType,
+      'Content-Type': contentTypeOut,
       'Content-Length': outputBuffer.length.toString(),
       'Cache-Control': CACHE_CONTROL,
     },
