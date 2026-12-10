@@ -203,6 +203,27 @@ describe('getTimelineHandler', () => {
       );
     });
 
+    it('passes from and to to getArtistTimeline', async () => {
+      vi.mocked(getArtistTimeline).mockResolvedValue({
+        data: MOCK_DATA as any,
+        error: null,
+      });
+
+      await getTimelineHandler({
+        ...BASE_PARAMS,
+        artist: '0xartist',
+        from: '2026-11-01T00:00:00.000Z',
+        to: '2026-12-01T00:00:00.000Z',
+      });
+
+      expect(getArtistTimeline).toHaveBeenCalledWith(
+        expect.objectContaining({
+          from: '2026-11-01T00:00:00.000Z',
+          to: '2026-12-01T00:00:00.000Z',
+        })
+      );
+    });
+
     it('passes protocol to getArtistTimeline', async () => {
       vi.mocked(getArtistTimeline).mockResolvedValue({
         data: MOCK_DATA as any,

@@ -17,6 +17,8 @@ const getArtistTimeline = async ({
   curated = false,
   protocol,
   sort,
+  from,
+  to,
 }: GetArtistTimelineParams): Promise<{
   data: GetArtistTimelineResponse | null;
   error: Error | null;
@@ -34,6 +36,8 @@ const getArtistTimeline = async ({
     p_curated: curated,
     p_protocol: protocol,
     p_sort: sort,
+    p_from: from,
+    p_to: to,
   });
 
   if (error) {
