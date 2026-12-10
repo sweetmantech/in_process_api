@@ -40,7 +40,24 @@ const timelineQuerySchema = z
       .string()
       .optional()
       .transform((v) => v !== 'false'),
+    from: z
+      .string()
+      .optional()
+      .refine((v) => v === undefined || !Number.isNaN(Date.parse(v)), {
+        message: 'from must be a valid ISO 8601 date-time',
+      }),
+    to: z
+      .string()
+      .optional()
+      .refine((v) => v === undefined || !Number.isNaN(Date.parse(v)), {
+        message: 'to must be a valid ISO 8601 date-time',
+      }),
   })
+  .refine(
+    (data) =>
+      !(data.from && data.to) || Date.parse(data.from) <= Date.parse(data.to),
+    { message: 'from must be before or equal to to', path: ['from'] }
+  )
   .transform(({ chain_id, content_type, ...rest }) => ({
     ...rest,
     chainId: chain_id,

@@ -120,6 +120,8 @@ export interface GetArtistTimelineParams {
   curated?: boolean;
   protocol?: string;
   sort?: 'newest' | 'oldest';
+  from?: string;
+  to?: string;
 }
 
 export interface GetArtistTimelineResponse {

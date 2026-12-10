@@ -20,6 +20,8 @@ interface TimelineParams {
   protocol?: string;
   curated: boolean;
   future: boolean;
+  from?: string;
+  to?: string;
 }
 
 const getTimelineHandler = async ({
@@ -37,6 +39,8 @@ const getTimelineHandler = async ({
   protocol,
   curated,
   future,
+  from,
+  to,
 }: TimelineParams) => {
   if (collection) {
     const { data, error } = await getCollectionTimeline({
@@ -86,6 +90,8 @@ const getTimelineHandler = async ({
       curated,
       protocol,
       sort,
+      from,
+      to,
     });
     if (error)
       return NextResponse.json(

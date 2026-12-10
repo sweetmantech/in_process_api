@@ -887,6 +887,7 @@ export type Database = {
           p_chainid?: number;
           p_channel?: string;
           p_curated?: boolean;
+          p_from?: string;
           p_hidden?: boolean;
           p_limit?: number;
           p_mime?: string;
@@ -894,6 +895,7 @@ export type Database = {
           p_period?: string;
           p_protocol?: string;
           p_sort?: string;
+          p_to?: string;
           p_type?: string;
         };
         Returns: Json;

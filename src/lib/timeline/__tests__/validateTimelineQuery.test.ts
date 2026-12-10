@@ -185,4 +185,42 @@ describe('validateTimelineQuery', () => {
       expect((result as typeof NextResponse.prototype).status).toBe(400);
     });
   });
+
+  describe('from/to params', () => {
+    it('returns undefined when not provided', () => {
+      const result = validateTimelineQuery(makeRequest());
+      expect((result as any).from).toBeUndefined();
+      expect((result as any).to).toBeUndefined();
+    });
+
+    it('accepts ISO date-times', () => {
+      const result = validateTimelineQuery(
+        makeRequest({
+          from: '2026-11-01T00:00:00.000Z',
+          to: '2026-12-01T00:00:00.000Z',
+        })
+      );
+      expect((result as any).from).toBe('2026-11-01T00:00:00.000Z');
+      expect((result as any).to).toBe('2026-12-01T00:00:00.000Z');
+    });
+
+    it('returns 400 for invalid from', async () => {
+      const { NextResponse } = await import('next/server');
+      const result = validateTimelineQuery(makeRequest({ from: 'not-a-date' }));
+      expect(result).toBeInstanceOf(NextResponse);
+      expect((result as typeof NextResponse.prototype).status).toBe(400);
+    });
+
+    it('returns 400 when from is after to', async () => {
+      const { NextResponse } = await import('next/server');
+      const result = validateTimelineQuery(
+        makeRequest({
+          from: '2026-12-01T00:00:00.000Z',
+          to: '2026-11-01T00:00:00.000Z',
+        })
+      );
+      expect(result).toBeInstanceOf(NextResponse);
+      expect((result as typeof NextResponse.prototype).status).toBe(400);
+    });
+  });
 });
