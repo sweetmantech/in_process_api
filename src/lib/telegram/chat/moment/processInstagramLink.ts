@@ -1,6 +1,7 @@
 import type { Thread } from 'chat';
 import type { TelegramThreadState } from '@/lib/telegram/chat/telegramThreadState';
 import type { ArtistContext } from '@/types/artist';
+import { TELEGRAM_INSTAGRAM_FETCH_FAILED_MESSAGE } from '@/lib/telegram/chat/consts';
 import createMomentFromInstagramLink from './createMomentFromInstagramLink';
 import sendReadyMessage from '@/lib/telegram/chat/messaging/sendReadyMessage';
 import sendArtistCollage from '@/lib/telegram/chat/messaging/sendArtistCollage';
@@ -20,16 +21,25 @@ const processInstagramLink = async (
   );
   await postMomentPending(thread);
   await thread.startTyping();
-  const { contractAddress, tokenId } = await createMomentFromInstagramLink(
-    instagramUrl,
-    artist,
-    collectionAddress ?? undefined
-  );
-  if (explicitSelection) {
-    await clearSelectedCollectionAddress(thread);
+  try {
+    const { contractAddress, tokenId } = await createMomentFromInstagramLink(
+      instagramUrl,
+      artist,
+      collectionAddress ?? undefined
+    );
+    if (explicitSelection) {
+      await clearSelectedCollectionAddress(thread);
+    }
+    await sendReadyMessage(thread, contractAddress, tokenId);
+    await sendArtistCollage(thread, artist.primaryWallet);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes('Failed to fetch Instagram details')) {
+      await thread.post(TELEGRAM_INSTAGRAM_FETCH_FAILED_MESSAGE);
+      return;
+    }
+    throw error;
   }
-  await sendReadyMessage(thread, contractAddress, tokenId);
-  await sendArtistCollage(thread, artist.primaryWallet);
 };
 
 export default processInstagramLink;

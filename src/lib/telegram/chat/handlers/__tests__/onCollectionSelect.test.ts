@@ -74,7 +74,7 @@ describe('registerOnCollectionSelect', () => {
       normalized,
       undefined
     );
-    const text = `Next moment will be created in this collection:\n\`${normalized}\`\n\nSend a photo, video, YouTube link, or plain text to create.\n\nTap "Set as default" to make this your default collection.`;
+    const text = `Next moment will be created in this collection:\n\`${normalized}\`\n\nSend a photo, video, YouTube or Instagram link, or plain text to create.\n\nTap "Set as default" to make this your default collection.`;
     expect(event.thread?.post).toHaveBeenCalledWith(
       Card({
         children: [
