@@ -23,6 +23,7 @@ import sendArtistCollage from '@/lib/telegram/chat/messaging/sendArtistCollage';
 import clearSelectedCollectionAddress from '@/lib/telegram/chat/collection/clearSelectedCollectionAddress';
 import getCollectionAddress from '@/lib/telegram/chat/collection/getCollectionAddress';
 import postMomentPending from '../postMomentPending';
+import { TELEGRAM_INSTAGRAM_FETCH_FAILED_MESSAGE } from '@/lib/telegram/chat/consts';
 import processInstagramLink from '../processInstagramLink';
 
 const ARTIST_ADDRESS = '0x0000000000000000000000000000000000000123' as Address;
@@ -94,5 +95,19 @@ describe('processInstagramLink', () => {
       collection
     );
     expect(clearSelectedCollectionAddress).toHaveBeenCalledWith(thread);
+  });
+
+  it('posts a friendly message when Instagram details cannot be fetched', async () => {
+    vi.mocked(createMomentFromInstagramLink).mockRejectedValue(
+      new Error('Failed to fetch Instagram details')
+    );
+    const thread = makeThread();
+
+    await processInstagramLink(thread as never, IG_URL, ARTIST_CONTEXT);
+
+    expect(thread.post).toHaveBeenCalledWith(
+      TELEGRAM_INSTAGRAM_FETCH_FAILED_MESSAGE
+    );
+    expect(sendReadyMessage).not.toHaveBeenCalled();
   });
 });
