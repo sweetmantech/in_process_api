@@ -40,6 +40,9 @@ const getInstagramDetail = async (url: string): Promise<LinkPreview | null> => {
         : 'Instagram post',
       description: item.caption || '',
       url: item.url || url,
+      // Single Reel/Video — `images` is the poster; callers that want playback
+      // should prefer `videoUrl` when re-hosting.
+      videoUrl: item.videoUrl || undefined,
       // Carousel (Sidecar) posts only — lets callers re-host every slide
       // (including video files, which `images` above doesn't carry).
       carouselItems: item.childPosts?.length ? item.childPosts : undefined,
