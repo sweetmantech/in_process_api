@@ -67,11 +67,15 @@ export const TELEGRAM_INVALID_CODE_MESSAGE =
 
 /** Shown once a Telegram account is successfully connected, whether to an existing or newly created artist. */
 export const telegramConnectedMessage = (username: string | null) =>
-  `You're all set! Your Telegram is now connected to your In Process account${username ? ` (${username})` : ''}. You can now send photos, videos, YouTube links, or plain text to create moments.`;
+  `You're all set! Your Telegram is now connected to your In Process account${username ? ` (${username})` : ''}. You can now send photos, videos, YouTube or Instagram links, or plain text to create moments.`;
 
-/** Fallback when a message is not media, YouTube, or plain text suitable for a text moment. */
+/** Fallback when a message is not media, YouTube/Instagram, or plain text suitable for a text moment. */
 export const TELEGRAM_MOMENT_HELP_MESSAGE =
-  'To post moments, please send a photo or video along with a caption, a YouTube link, or plain text.';
+  'To post moments, please send a photo or video along with a caption, a YouTube or Instagram link, or plain text.';
+
+/** Shown when an Instagram URL cannot be scraped (private, removed, or Apify miss). */
+export const TELEGRAM_INSTAGRAM_FETCH_FAILED_MESSAGE =
+  "Couldn't fetch that Instagram post. Make sure it's public and try again.";
 
 /** Shown for /help — table of slash commands (aligned with FAQ telegram section). */
 export const TELEGRAM_HELP_MESSAGE = `Available commands:
@@ -83,4 +87,4 @@ export const TELEGRAM_HELP_MESSAGE = `Available commands:
 /me           – view the email address linked to your In Process account
 /help         – show this list of commands
 
-Once connected, you can also create moments by sending a photo or video (optional caption), a YouTube link, or plain text (Yes/No to confirm a text post).`;
+Once connected, you can also create moments by sending a photo or video (optional caption), a YouTube or Instagram link, or plain text (Yes/No to confirm a text post).`;

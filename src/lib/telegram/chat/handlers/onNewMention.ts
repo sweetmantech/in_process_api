@@ -7,7 +7,9 @@ import commandsHandler from '../commands/commandsHandler';
 import processMediaThread from '@/lib/telegram/chat/moment/processMediaThread';
 import resolveTelegramMediaAttachment from '@/lib/telegram/chat/attachment/resolveTelegramMediaAttachment';
 import youtubeParser from '@/lib/link/youtubeParser';
+import extractInstagramUrl from '@/lib/link/extractInstagramUrl';
 import processYoutubeLink from '@/lib/telegram/chat/moment/processYoutubeLink';
+import processInstagramLink from '@/lib/telegram/chat/moment/processInstagramLink';
 import connectHandler from '../commands/connectHandler';
 import getArtistByTelegram from './getArtistByTelegram';
 import promptTextPostConfirmation from '@/lib/telegram/chat/moment/promptTextPostConfirmation';
@@ -66,6 +68,12 @@ export function registerOnNewMention(bot: TelegramChatBot) {
       const youtubeUrl = text.match(YOUTUBE_URL_REGEX)?.[0];
       if (youtubeUrl && youtubeParser(youtubeUrl)) {
         await processYoutubeLink(thread, youtubeUrl, artist);
+        return;
+      }
+
+      const instagramUrl = extractInstagramUrl(text);
+      if (instagramUrl) {
+        await processInstagramLink(thread, instagramUrl, artist);
         return;
       }
 

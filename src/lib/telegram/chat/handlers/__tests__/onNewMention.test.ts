@@ -19,7 +19,11 @@ vi.mock(
 vi.mock('@/lib/telegram/chat/moment/processYoutubeLink', () => ({
   default: vi.fn(),
 }));
+vi.mock('@/lib/telegram/chat/moment/processInstagramLink', () => ({
+  default: vi.fn(),
+}));
 vi.mock('@/lib/link/youtubeParser', () => ({ default: vi.fn() }));
+vi.mock('@/lib/link/extractInstagramUrl', () => ({ default: vi.fn() }));
 vi.mock('../../commands/connectHandler', () => ({ default: vi.fn() }));
 vi.mock('../getArtistByTelegram', () => ({ default: vi.fn() }));
 vi.mock('@/lib/telegram/chat/moment/promptTextPostConfirmation', () => ({
@@ -32,7 +36,9 @@ import commandsHandler from '../../commands/commandsHandler';
 import processMediaThread from '@/lib/telegram/chat/moment/processMediaThread';
 import resolveTelegramMediaAttachment from '@/lib/telegram/chat/attachment/resolveTelegramMediaAttachment';
 import processYoutubeLink from '@/lib/telegram/chat/moment/processYoutubeLink';
+import processInstagramLink from '@/lib/telegram/chat/moment/processInstagramLink';
 import youtubeParser from '@/lib/link/youtubeParser';
+import extractInstagramUrl from '@/lib/link/extractInstagramUrl';
 import connectHandler from '../../commands/connectHandler';
 import getArtistByTelegram from '../getArtistByTelegram';
 import promptTextPostConfirmation from '@/lib/telegram/chat/moment/promptTextPostConfirmation';
@@ -89,7 +95,9 @@ beforeEach(() => {
   vi.mocked(resolveTelegramMediaAttachment).mockResolvedValue(undefined);
   vi.mocked(processMediaThread).mockResolvedValue(undefined);
   vi.mocked(processYoutubeLink).mockResolvedValue(undefined);
+  vi.mocked(processInstagramLink).mockResolvedValue(undefined);
   vi.mocked(youtubeParser).mockReturnValue(false);
+  vi.mocked(extractInstagramUrl).mockReturnValue(null);
   vi.mocked(connectHandler).mockResolvedValue(undefined);
   vi.mocked(promptTextPostConfirmation).mockResolvedValue(undefined);
 
@@ -287,6 +295,17 @@ describe('onNewMention', () => {
     await capturedHandler!(thread, makeMessage({ text: `listen ${yt}` }));
 
     expect(processYoutubeLink).toHaveBeenCalledWith(thread, yt, ARTIST);
+    expect(promptTextPostConfirmation).not.toHaveBeenCalled();
+  });
+
+  it('delegates an Instagram URL to processInstagramLink', async () => {
+    const ig = 'https://www.instagram.com/reel/xyz/';
+    vi.mocked(extractInstagramUrl).mockReturnValue(ig);
+    const thread = makeThread();
+
+    await capturedHandler!(thread, makeMessage({ text: `check ${ig}` }));
+
+    expect(processInstagramLink).toHaveBeenCalledWith(thread, ig, ARTIST);
     expect(promptTextPostConfirmation).not.toHaveBeenCalled();
   });
 });
