@@ -1,5 +1,6 @@
 import isHeicBuffer from './isHeicBuffer';
 import isIcoBuffer from './isIcoBuffer';
+import isTiffBuffer from './isTiffBuffer';
 import readFtypBrands from './readFtypBrands';
 
 const isJpegBuffer = (buffer: Buffer): boolean =>
@@ -38,6 +39,7 @@ const isProcessableImageBuffer = (buffer: Buffer): boolean =>
   isWebpBuffer(buffer) ||
   isAvifBuffer(buffer) ||
   isHeicBuffer(buffer) ||
-  isIcoBuffer(buffer);
+  isIcoBuffer(buffer) ||
+  isTiffBuffer(buffer);
 
 export default isProcessableImageBuffer;

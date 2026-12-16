@@ -25,6 +25,14 @@ describe('isProcessableImageBuffer', () => {
     expect(isProcessableImageBuffer(webp)).toBe(true);
   });
 
+  it('accepts little-endian TIFF magic', () => {
+    expect(isProcessableImageBuffer(Buffer.from([0x49, 0x49, 0x2a, 0x00]))).toBe(true);
+  });
+
+  it('accepts big-endian TIFF magic', () => {
+    expect(isProcessableImageBuffer(Buffer.from([0x4d, 0x4d, 0x00, 0x2a]))).toBe(true);
+  });
+
   it('rejects HTML and JSON bodies', () => {
     expect(isProcessableImageBuffer(Buffer.from('<!DOCTYPE html>'))).toBe(false);
     expect(isProcessableImageBuffer(Buffer.from('{"name":"x"}'))).toBe(false);
