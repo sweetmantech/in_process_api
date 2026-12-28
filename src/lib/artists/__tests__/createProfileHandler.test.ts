@@ -56,14 +56,12 @@ describe('createProfileHandler', () => {
     await createProfileHandler({
       artist: ARTIST,
       username: undefined,
-      avatar:
-        'https://project.supabase.co/storage/v1/object/public/in_process_files/abc',
+      avatar: 'ar://abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ',
     });
 
     expect(upsertArtists).toHaveBeenCalledWith({
       id: ARTIST.artistId,
-      avatar_url:
-        'https://project.supabase.co/storage/v1/object/public/in_process_files/abc',
+      avatar_url: 'ar://abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ',
     });
   });
 

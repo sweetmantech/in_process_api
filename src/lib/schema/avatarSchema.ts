@@ -1,8 +1,9 @@
 import { z } from 'zod';
-import isSupabaseStorageUrl from '@/lib/supabase/storage/isSupabaseStorageUrl';
 
-const avatarSchema = z.string().refine(isSupabaseStorageUrl, {
-  message: 'Avatar must be an In Process storage URL',
+const AR_URI_REGEX = /^ar:\/\/[A-Za-z0-9_-]{43}$/;
+
+const avatarSchema = z.string().regex(AR_URI_REGEX, {
+  message: 'Avatar must be an Arweave URI (ar://...)',
 });
 
 export default avatarSchema;

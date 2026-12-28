@@ -1,19 +1,12 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import createProfileSchema from '@/lib/schema/createProfileSchema';
 
-const SUPABASE_URL = 'https://project.supabase.co';
-const STORAGE = `${SUPABASE_URL}/storage/v1/object/public/in_process_files`;
-
-beforeAll(() => {
-  process.env.SUPABASE_URL = SUPABASE_URL;
-});
+const AR_URI = `ar://${'a'.repeat(21)}-_${'B'.repeat(20)}`;
 
 describe('createProfileSchema avatar', () => {
-  it('accepts an In Process storage URL', () => {
-    const result = createProfileSchema.safeParse({
-      avatar: `${STORAGE}/abc-123`,
-    });
-    expect(result.success && result.data.avatar).toBe(`${STORAGE}/abc-123`);
+  it('accepts an Arweave URI', () => {
+    const result = createProfileSchema.safeParse({ avatar: AR_URI });
+    expect(result.success && result.data.avatar).toBe(AR_URI);
   });
 
   it('turns an empty avatar into null', () => {
@@ -27,10 +20,11 @@ describe('createProfileSchema avatar', () => {
   });
 
   it.each([
-    'https://evil.example.com/avatar.png',
-    `${SUPABASE_URL}/storage/v1/object/public/other_bucket/abc`,
-    `${STORAGE}/`,
-    'not a url',
+    'https://project.supabase.co/storage/v1/object/public/in_process_files/abc',
+    'https://arweave.net/abc',
+    'ar://short',
+    `ar://${'a'.repeat(44)}`,
+    `ar://${'a'.repeat(42)}!`,
   ])('rejects %s', (avatar) => {
     expect(createProfileSchema.safeParse({ avatar }).success).toBe(false);
   });
