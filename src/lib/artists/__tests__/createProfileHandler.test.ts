@@ -8,9 +8,14 @@ vi.mock('@/lib/supabase/in_process_artists/upsertArtists', () => ({
   upsertArtists: vi.fn(),
 }));
 
+vi.mock('@/workflows/migrateAvatarToArweave', () => ({
+  default: vi.fn(),
+}));
+
 import { upsertArtists } from '@/lib/supabase/in_process_artists/upsertArtists';
 import invalidateTimelineCache from '@/lib/timeline/invalidateTimelineCache';
 import createProfileHandler from '@/lib/artists/createProfileHandler';
+import migrateAvatarToArweave from '@/workflows/migrateAvatarToArweave';
 
 const ARTIST = {
   artistId: '00000000-0000-0000-0000-000000000001',
@@ -76,6 +81,36 @@ describe('createProfileHandler', () => {
       id: ARTIST.artistId,
       avatar_url: null,
     });
+  });
+
+  it('starts the Arweave migration for a Supabase avatar', async () => {
+    process.env.SUPABASE_URL = 'https://project.supabase.co';
+    const avatar =
+      'https://project.supabase.co/storage/v1/object/public/in_process_files/abc';
+
+    await createProfileHandler({
+      artist: ARTIST,
+      username: undefined,
+      avatar,
+    });
+
+    expect(migrateAvatarToArweave).toHaveBeenCalledWith({
+      artistId: ARTIST.artistId,
+      artistAddress: ARTIST.primaryWallet,
+      avatarUrl: avatar,
+    });
+  });
+
+  it('does not migrate other avatar URLs', async () => {
+    process.env.SUPABASE_URL = 'https://project.supabase.co';
+
+    await createProfileHandler({
+      artist: ARTIST,
+      username: undefined,
+      avatar: 'https://example.com/avatar.png',
+    });
+
+    expect(migrateAvatarToArweave).not.toHaveBeenCalled();
   });
 
   it('passes null username through to upsertArtists', async () => {

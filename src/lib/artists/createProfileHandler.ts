@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { upsertArtists } from '@/lib/supabase/in_process_artists/upsertArtists';
 import invalidateTimelineCache from '@/lib/timeline/invalidateTimelineCache';
 import isHandleTakenError from './isHandleTakenError';
+import isSupabaseStorageUrl from '@/lib/supabase/storage/isSupabaseStorageUrl';
+import migrateAvatarToArweave from '@/workflows/migrateAvatarToArweave';
 import type { CreateProfileInput } from './validateCreateProfileBody';
 
 const createProfileHandler = async ({
@@ -33,6 +35,13 @@ const createProfileHandler = async ({
       );
     }
     throw error;
+  }
+  if (avatar && isSupabaseStorageUrl(avatar)) {
+    migrateAvatarToArweave({
+      artistId: artist.artistId,
+      artistAddress: artist.primaryWallet,
+      avatarUrl: avatar,
+    });
   }
   await invalidateTimelineCache();
   return NextResponse.json({ success: true });
