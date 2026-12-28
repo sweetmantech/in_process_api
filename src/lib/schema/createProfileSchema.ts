@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import handleSchema from '@/lib/schema/handleSchema';
-import avatarSchema from '@/lib/schema/avatarSchema';
 
 const createProfileSchema = z.object({
   username: z
@@ -22,7 +21,6 @@ const createProfileSchema = z.object({
     .string()
     .trim()
     .transform((val) => val || null)
-    .pipe(avatarSchema.nullable())
     .optional(),
 });
 

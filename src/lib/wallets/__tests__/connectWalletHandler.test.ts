@@ -42,6 +42,7 @@ const profile = (overrides: Record<string, unknown>) => ({
   instagram: null,
   telegram: null,
   default_collection: null,
+  avatar_url: null,
   ...overrides,
 });
 
@@ -64,6 +65,7 @@ describe('connectWalletHandler', () => {
           id: 'prior-artist',
           username: 'alice',
           default_collection: 'prior-collection',
+          avatar_url: 'ar://prior-avatar',
         }),
         profile({ id: 'artist-1', default_collection: 'current-collection' }),
       ],
@@ -86,6 +88,7 @@ describe('connectWalletHandler', () => {
       instagram: null,
       telegram: null,
       default_collection: null,
+      avatar_url: null,
     });
     expect(upsertArtists).toHaveBeenNthCalledWith(2, {
       id: 'artist-1',
@@ -95,6 +98,7 @@ describe('connectWalletHandler', () => {
       instagram: null,
       telegram: null,
       default_collection: 'prior-collection',
+      avatar_url: 'ar://prior-avatar',
     });
     expect(upsertWallets).toHaveBeenCalledWith([
       { address: '0xbbb', artist: 'artist-1', type: 'external' },

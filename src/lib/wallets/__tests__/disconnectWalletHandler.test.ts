@@ -60,6 +60,7 @@ describe('disconnectWalletHandler', () => {
           instagram: 'ig',
           telegram: 'tg',
           default_collection: 'collection-1',
+          avatar_url: 'ar://avatar',
         },
       ] as any,
       error: null,
@@ -87,6 +88,7 @@ describe('disconnectWalletHandler', () => {
       instagram: null,
       telegram: null,
       default_collection: null,
+      avatar_url: null,
     });
     expect(upsertArtists).toHaveBeenNthCalledWith(2, {
       username: 'alice',
@@ -95,6 +97,7 @@ describe('disconnectWalletHandler', () => {
       instagram: 'ig',
       telegram: 'tg',
       default_collection: 'collection-1',
+      avatar_url: 'ar://avatar',
     });
     expect(upsertWallets).toHaveBeenCalledWith([
       { address: '0xabc', artist: 'new-artist-id' },
