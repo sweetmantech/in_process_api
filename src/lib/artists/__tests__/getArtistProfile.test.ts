@@ -42,6 +42,7 @@ const EXISTING_ARTIST = {
   instagram: null,
   x: null,
   telegram: null,
+  avatar: null,
 };
 
 describe('getArtistProfile', () => {

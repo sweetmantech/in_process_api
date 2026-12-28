@@ -15,6 +15,7 @@ const emptyProfile = {
   instagram: null as string | null,
   x: null as string | null,
   telegram: null as string | null,
+  avatar: null as string | null,
 };
 
 type ArtistProfile = typeof emptyProfile & {
