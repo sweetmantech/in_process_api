@@ -12,6 +12,7 @@ const createProfileHandler = async ({
   instagram,
   x,
   telegram,
+  avatar,
 }: CreateProfileInput) => {
   try {
     await upsertArtists({
@@ -22,6 +23,7 @@ const createProfileHandler = async ({
       instagram,
       x,
       telegram,
+      avatar_url: avatar,
     });
   } catch (error) {
     if (isHandleTakenError(error)) {

@@ -52,6 +52,32 @@ describe('createProfileHandler', () => {
     });
   });
 
+  it('saves avatar as avatar_url', async () => {
+    await createProfileHandler({
+      artist: ARTIST,
+      username: undefined,
+      avatar: 'ar://abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ',
+    });
+
+    expect(upsertArtists).toHaveBeenCalledWith({
+      id: ARTIST.artistId,
+      avatar_url: 'ar://abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ',
+    });
+  });
+
+  it('passes null avatar through to clear it', async () => {
+    await createProfileHandler({
+      artist: ARTIST,
+      username: undefined,
+      avatar: null,
+    });
+
+    expect(upsertArtists).toHaveBeenCalledWith({
+      id: ARTIST.artistId,
+      avatar_url: null,
+    });
+  });
+
   it('passes null username through to upsertArtists', async () => {
     await createProfileHandler({
       artist: ARTIST,

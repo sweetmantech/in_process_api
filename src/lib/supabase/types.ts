@@ -174,6 +174,7 @@ export type Database = {
       };
       in_process_artists: {
         Row: {
+          avatar_url: string | null;
           bio: string | null;
           default_collection: string | null;
           handle: string | null;
@@ -184,6 +185,7 @@ export type Database = {
           x: string | null;
         };
         Insert: {
+          avatar_url?: string | null;
           bio?: string | null;
           default_collection?: string | null;
           handle?: string | null;
@@ -194,6 +196,7 @@ export type Database = {
           x?: string | null;
         };
         Update: {
+          avatar_url?: string | null;
           bio?: string | null;
           default_collection?: string | null;
           handle?: string | null;

@@ -13,6 +13,7 @@ type UpsertedWallet = {
     instagram: string | null;
     x: string | null;
     telegram: string | null;
+    avatar: string | null;
   } | null;
 };
 
@@ -25,7 +26,7 @@ const upsertWallets = async (
     .from('in_process_wallets')
     .upsert(wallets, { onConflict: 'address', ignoreDuplicates })
     .select(
-      'address, artist_id:artist, eoa, artist:in_process_artists(id, username, handle, bio, instagram, x, telegram)'
+      'address, artist_id:artist, eoa, artist:in_process_artists(id, username, handle, bio, instagram, x, telegram, avatar:avatar_url)'
     );
   if (error) throw error;
   return data ?? [];
