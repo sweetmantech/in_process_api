@@ -46,6 +46,7 @@ const connectWalletHandler = async ({
         instagram: null,
         telegram: null,
         default_collection: null,
+        avatar_url: null,
       });
       await upsertArtists({
         id: artistId,
@@ -56,6 +57,7 @@ const connectWalletHandler = async ({
         telegram: priorProfile.telegram ?? artistProfile.telegram,
         default_collection:
           priorProfile.default_collection ?? artistProfile.default_collection,
+        avatar_url: priorProfile.avatar_url ?? artistProfile.avatar_url,
       });
     }
 

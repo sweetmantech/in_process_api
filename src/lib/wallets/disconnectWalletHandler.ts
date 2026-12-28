@@ -31,6 +31,7 @@ const disconnectWalletHandler = async ({
       instagram: null,
       telegram: null,
       default_collection: null,
+      avatar_url: null,
     });
     const [upserted] = await upsertArtists({
       username: profile?.username ?? null,
@@ -39,6 +40,7 @@ const disconnectWalletHandler = async ({
       instagram: profile?.instagram ?? null,
       telegram: profile?.telegram ?? null,
       default_collection: profile?.default_collection ?? null,
+      avatar_url: profile?.avatar_url ?? null,
     });
     if (!upserted) throw new Error('Failed to update artist');
     await upsertWallets([
