@@ -6,6 +6,7 @@ vi.mock('@/lib/arweave/fetchUri', () => ({
 
 vi.mock('sharp', () => {
   const mockSharp = vi.fn(() => ({
+    resize: vi.fn().mockReturnThis(),
     png: vi.fn().mockReturnThis(),
     toBuffer: vi.fn().mockResolvedValue(Buffer.from('png-data')),
   }));
@@ -37,7 +38,7 @@ beforeEach(() => {
 
 describe('getMomentPreview', () => {
   describe('happy path', () => {
-    it('returns ImageMetadata for a JPEG image as data URL', async () => {
+    it('returns ImageMetadata for a JPEG image as PNG data URL', async () => {
       mockFetchUri.mockResolvedValue(okImageResponse('jpeg'));
       const { imageMeta } = await import('image-meta');
       vi.mocked(imageMeta).mockReturnValue({
@@ -49,11 +50,11 @@ describe('getMomentPreview', () => {
 
       const result = await getMomentPreview('https://example.com/image.jpg');
 
-      expect(result.orientation).toBe(1);
-      expect(result.originalWidth).toBe(800);
-      expect(result.originalHeight).toBe(600);
-      expect(result.shouldRotate).toBe(false);
-      expect(result.previewUrl).toMatch(/^data:image\/jpeg;base64,/);
+      expect(result?.orientation).toBe(1);
+      expect(result?.originalWidth).toBe(800);
+      expect(result?.originalHeight).toBe(600);
+      expect(result?.shouldRotate).toBe(false);
+      expect(result?.previewUrl).toMatch(/^data:image\/png;base64,/);
     });
 
     it('converts WebP to PNG data URL', async () => {
@@ -68,7 +69,7 @@ describe('getMomentPreview', () => {
 
       const result = await getMomentPreview('https://example.com/image.webp');
 
-      expect(result.previewUrl).toMatch(/^data:image\/png;base64,/);
+      expect(result?.previewUrl).toMatch(/^data:image\/png;base64,/);
     });
 
     it('sets shouldRotate true for orientation 6', async () => {
@@ -83,7 +84,7 @@ describe('getMomentPreview', () => {
 
       const result = await getMomentPreview('https://example.com/image.jpg');
 
-      expect(result.shouldRotate).toBe(true);
+      expect(result?.shouldRotate).toBe(true);
     });
 
     it('sets shouldRotate true for orientation 8', async () => {
@@ -98,7 +99,7 @@ describe('getMomentPreview', () => {
 
       const result = await getMomentPreview('https://example.com/image.jpg');
 
-      expect(result.shouldRotate).toBe(true);
+      expect(result?.shouldRotate).toBe(true);
     });
 
     it('falls back to defaults when image-meta returns no dimensions', async () => {
@@ -113,9 +114,24 @@ describe('getMomentPreview', () => {
 
       const result = await getMomentPreview('https://example.com/image.jpg');
 
-      expect(result.orientation).toBe(1);
-      expect(result.originalWidth).toBe(0);
-      expect(result.originalHeight).toBe(1);
+      expect(result?.orientation).toBe(1);
+      expect(result?.originalWidth).toBe(0);
+      expect(result?.originalHeight).toBe(1);
+    });
+  });
+
+  describe('failure', () => {
+    it('returns null when the image cannot be parsed', async () => {
+      mockFetchUri.mockResolvedValue(okImageResponse());
+      const { imageMeta } = await import('image-meta');
+      vi.mocked(imageMeta).mockImplementation(() => {
+        throw new Error('Unsupported image type');
+      });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await getMomentPreview('https://example.com/file.bin');
+
+      expect(result).toBeNull();
     });
   });
 });
