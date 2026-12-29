@@ -1,6 +1,5 @@
 import {
   createWayfinderClient,
-  HashVerificationStrategy,
   PreferredWithFallbackRoutingStrategy,
   RoundRobinRoutingStrategy,
   StaticGatewaysProvider,
@@ -23,11 +22,7 @@ const wayfinderClient = createWayfinderClient({
     }),
   },
   verificationSettings: {
-    enabled: true,
-    strict: false, // non-blocking: log verification failures but don't reject the response
-    strategy: new HashVerificationStrategy({
-      trustedGateways: gateways.map((g) => new URL(g)),
-    }),
+    enabled: false,
   },
 });
 
