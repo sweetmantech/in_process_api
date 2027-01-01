@@ -5,24 +5,21 @@ import { coinbaseSmartWalletAbi } from '@/lib/abi/coinbaseSmartWalletAbi';
 import { sendUserOperation } from '@/lib/coinbase/sendUserOperation';
 import isCoinbaseSmartWallet from './isCoinbaseSmartWallet';
 import isSmartWalletOwnerAddress from './isSmartWalletOwnerAddress';
+import { withSmartWalletOwnerLock } from './withSmartWalletOwnerLock';
 
-const ensureSmartWalletOwnerAddress = async (
+const isRegisteredOwner = async (
+  smartWalletAddress: Address,
+  ownerAddress: Address
+): Promise<boolean> => {
+  const isDeployed = await isCoinbaseSmartWallet(smartWalletAddress, CHAIN_ID);
+  if (!isDeployed) return false;
+  return isSmartWalletOwnerAddress(smartWalletAddress, ownerAddress);
+};
+
+const addOwnerAddress = async (
   smartAccount: EvmSmartAccount,
   ownerAddress: Address
 ): Promise<void> => {
-  const isDeployed = await isCoinbaseSmartWallet(
-    smartAccount.address as Address,
-    CHAIN_ID
-  );
-
-  if (isDeployed) {
-    const isOwner = await isSmartWalletOwnerAddress(
-      smartAccount.address as Address,
-      ownerAddress
-    );
-    if (isOwner) return;
-  }
-
   const network = IS_TESTNET ? 'base-sepolia' : 'base';
   await sendUserOperation({
     smartAccount,
@@ -37,6 +34,25 @@ const ensureSmartWalletOwnerAddress = async (
         }),
       },
     ],
+  });
+};
+
+const ensureSmartWalletOwnerAddress = async (
+  smartAccount: EvmSmartAccount,
+  ownerAddress: Address
+): Promise<void> => {
+  const smartWalletAddress = smartAccount.address as Address;
+  if (await isRegisteredOwner(smartWalletAddress, ownerAddress)) return;
+
+  await withSmartWalletOwnerLock(smartWalletAddress, async () => {
+    if (await isRegisteredOwner(smartWalletAddress, ownerAddress)) return;
+
+    try {
+      await addOwnerAddress(smartAccount, ownerAddress);
+    } catch (error) {
+      if (await isRegisteredOwner(smartWalletAddress, ownerAddress)) return;
+      throw error;
+    }
   });
 };
 
